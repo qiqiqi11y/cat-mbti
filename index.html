@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>猫格测试 · 猫咪16型人格测试（量表版）</title>
+<meta name="description" content="基于7点语义差别法编制的猫咪性格量表：24道题、反向题控制、本地信度检验（Cronbach's α）。仅供娱乐。"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>"/>
+<style>
+:root{
+  --bg1:#FFF9F0; --bg2:#FFEDE1;
+  --card:#FFFFFF; --ink:#5C4A3A; --sub:#9C8571;
+  --accent:#FF8C5A; --accent2:#FFB347; --pink:#FF9E9E; --teal:#7FBFA5; --purple:#9B8AC4;
+  --shadow:0 10px 30px rgba(160,110,60,.14);
+  --radius:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  color:var(--ink);min-height:100vh;overflow-x:hidden;
+  cursor:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><text y='21' font-size='21'>🐾</text></svg>") 2 20,auto;
+}
+.paws{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.paws span{position:absolute;font-size:28px;opacity:.10;animation:floaty linear infinite;}
+@keyframes floaty{
+  0%{transform:translateY(110vh) rotate(0deg);opacity:0;}
+  10%{opacity:.10;}
+  90%{opacity:.10;}
+  100%{transform:translateY(-15vh) rotate(360deg);opacity:0;}
+}
+#app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:28px 18px 40px;}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:28px 24px;margin-bottom:18px;border:2px solid rgba(255,179,71,.18);
+}
+.center{text-align:center;}
+.bigcat{font-size:74px;display:inline-block;animation:bounce 1.8s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(255,140,90,.35));}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+h1{font-size:32px;letter-spacing:2px;margin:10px 0 6px;color:var(--ink);}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.sub{color:var(--sub);font-size:14px;line-height:1.8;}
+.sub b{color:var(--accent);}
+.version{display:inline-block;background:#FFF3E6;color:var(--accent);font-size:12px;font-weight:bold;
+  padding:4px 14px;border-radius:999px;margin-bottom:6px;letter-spacing:1px;}
+input[type=text]{
+  width:100%;padding:14px 16px;border:2px solid #F3E2CF;border-radius:14px;font-size:16px;
+  outline:none;background:#FFFBF5;color:var(--ink);transition:border .2s;
+}
+input[type=text]:focus{border-color:var(--accent);}
+.btn{
+  display:inline-block;border:none;cursor:pointer;font-size:16px;font-weight:bold;
+  padding:14px 34px;border-radius:999px;transition:transform .15s,box-shadow .15s;font-family:inherit;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(255,140,90,.4);}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-ghost{background:#FFF3E6;color:var(--accent);}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+.quizzes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:20px;}
+.quiz-chip{
+  background:linear-gradient(160deg,#FFF6EA,#FFF0F0);border:2px solid #FBE3C8;border-radius:18px;
+  padding:12px;text-align:center;font-size:12px;color:var(--sub);line-height:1.7;
+}
+.quiz-chip b{color:var(--ink);font-size:13px;}
+.progress-wrap{margin-bottom:20px;}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:8px;}
+.progress-bar{height:12px;background:#F5E7D5;border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .3s ease;}
+.q-badge{
+  display:inline-block;font-size:12px;padding:4px 12px;border-radius:999px;margin-bottom:10px;
+  background:#FFF3E6;color:var(--accent);font-weight:bold;
+}
+.q-badge.bonus{background:linear-gradient(90deg,#FDEBD2,#FDE3EC);color:#E08A3C;}
+h2.qtext{font-size:19px;line-height:1.7;margin-bottom:6px;}
+.inst-hint{font-size:12px;color:var(--sub);margin-bottom:18px;}
+/* ---- 语义差别量表 ---- */
+.sd-scale{
+  display:flex;align-items:center;gap:10px;padding:18px 6px;border-radius:16px;
+  background:#FFFBF5;border:2px solid #F7E9D6;margin-top:14px;
+}
+.sd-anchor{flex:1;font-size:12.5px;color:var(--sub);line-height:1.6;}
+.sd-anchor.left{text-align:right;}
+.sd-anchor.right{text-align:left;}
+.sd-anchor b{color:var(--ink);display:block;font-size:13px;}
+.sd-dots{flex:0 0 auto;display:flex;gap:6px;}
+.sd-dot{
+  width:36px;height:36px;border-radius:50%;border:2px solid #E8D5BC;background:#fff;
+  cursor:pointer;font-family:inherit;font-size:12px;color:var(--sub);
+  transition:all .15s;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.sd-dot:hover{border-color:var(--accent);transform:scale(1.08);}
+.sd-dot.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);transform:scale(1.1);box-shadow:0 4px 12px rgba(255,140,90,.4);}
+.sd-dot:disabled{cursor:default;}
+.mid-note{text-align:center;font-size:11px;color:#C4B19C;margin-top:8px;}
+/* ---- 选项（彩蛋题用） ---- */
+.opts{display:flex;flex-direction:column;gap:12px;}
+.opt{
+  display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+  border:2px solid #F3E2CF;background:#FFFBF5;border-radius:18px;padding:16px;
+  cursor:pointer;font-family:inherit;font-size:15px;color:var(--ink);line-height:1.7;
+  transition:border .2s,transform .15s,background .2s;
+}
+.opt:hover{border-color:var(--accent);transform:translateY(-2px);}
+.opt .letter{
+  flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-weight:bold;color:#fff;font-size:16px;
+}
+.opt .letter.A{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+.opt .letter.B{background:linear-gradient(135deg,var(--teal),#6FB3A0);}
+.opt .letter.C{background:linear-gradient(135deg,var(--purple),#B4A6DC);}
+.opt .letter.D{background:linear-gradient(135deg,var(--pink),#F0B7B7);}
+.opt.sel{border-color:var(--accent);background:#FFF4E8;}
+.opt:disabled{cursor:default;opacity:1;}
+.toast{
+  position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;
+  opacity:0;transition:all .3s;z-index:99;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* ---- 结果页 ---- */
+.result-head{text-align:center;padding-top:6px;}
+.avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 12px;object-fit:cover;
+  border:4px solid #fff;box-shadow:0 8px 20px rgba(255,140,90,.35);background:#FFF3E6;
+  display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden;}
+.code-line{font-size:15px;color:var(--sub);letter-spacing:1px;}
+.code-big{font-size:44px;font-weight:900;letter-spacing:4px;margin:4px 0;color:var(--ink);}
+.title-big{font-size:24px;font-weight:bold;color:var(--accent);margin-bottom:6px;}
+.tagline{color:var(--sub);font-size:14px;margin-bottom:14px;}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}
+.dim-bar-card{background:#FFFBF5;border:2px solid #F3E2CF;border-radius:16px;padding:12px;}
+.dim-bar-card .dim-name{font-size:12px;color:var(--sub);margin-bottom:6px;}
+.dim-bar-card .dim-name b{color:var(--ink);}
+.bar-track{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#F5E7D5;margin-bottom:5px;}
+.bar-a{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.bar-b{background:linear-gradient(90deg,var(--teal),#9ED0BC);}
+.bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);}
+.bar-meta{font-size:11px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between;}
+.bar-meta .strength{font-weight:bold;}
+.strength.strong{color:var(--accent);}
+.strength.med{color:var(--accent2);}
+.strength.weak{color:#C4B19C;}
+.radar-wrap{display:flex;justify-content:center;margin:10px 0;}
+canvas#radar{width:250px;height:250px;}
+.sec-title{font-size:16px;font-weight:bold;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#F3E2CF,transparent);}
+.type-desc{font-size:14px;line-height:2;color:#6B5745;}
+.chip{display:inline-block;background:#FFF3E6;color:var(--accent);font-size:12px;font-weight:bold;
+  padding:5px 12px;border-radius:999px;margin:4px 6px 4px 0;}
+ul.plan{list-style:none;}
+ul.plan li{font-size:14px;line-height:1.9;padding:9px 12px;margin-bottom:8px;border-radius:14px;
+  background:#FFFBF5;border:2px solid #F7E9D6;color:#6B5745;}
+ul.plan li b{color:var(--ink);}
+.quote{margin-top:14px;font-size:14px;color:var(--purple);text-align:center;font-style:italic;line-height:1.8;}
+.warn-note{
+  font-size:13px;color:#B06A3A;background:#FFF6EA;border:2px solid #FBE3C8;border-radius:14px;
+  padding:10px 14px;line-height:1.8;margin-top:12px;
+}
+/* ---- 统计表 ---- */
+.stats-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
+.stats-table th,.stats-table td{border:1px solid #F3E2CF;padding:8px 10px;text-align:center;}
+.stats-table th{background:#FFF3E6;color:var(--accent);}
+.stats-table td{color:#6B5745;}
+.stats-table .ok{color:var(--teal);font-weight:bold;}
+.stats-table .low{color:var(--pink);font-weight:bold;}
+/* ---- 编制说明 ---- */
+details.method{background:#FFFBF5;border:2px solid #F7E9D6;border-radius:16px;padding:0;overflow:hidden;}
+details.method summary{
+  cursor:pointer;padding:14px 16px;font-weight:bold;font-size:14px;color:var(--accent);
+  list-style:none;display:flex;align-items:center;gap:8px;
+}
+details.method summary::-webkit-details-marker{display:none;}
+details.method summary::after{content:"▾";margin-left:auto;transition:transform .2s;}
+details.method[open] summary::after{transform:rotate(180deg);}
+.method-body{padding:4px 18px 18px;font-size:13px;color:#6B5745;line-height:2;}
+.method-body h4{color:var(--ink);font-size:14px;margin:14px 0 6px;}
+.method-body table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;}
+.method-body th,.method-body td{border:1px solid #F3E2CF;padding:7px 8px;text-align:left;vertical-align:top;}
+.method-body th{background:#FFF3E6;color:var(--accent);}
+.method-body .ref{font-size:12px;color:var(--sub);}
+.hist-item{
+  display:flex;align-items:center;gap:12px;background:#FFFBF5;border:2px solid #F3E2CF;
+  border-radius:16px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border .2s;
+}
+.hist-item:hover{border-color:var(--accent);}
+.hist-item .h-code{font-size:18px;font-weight:900;letter-spacing:1px;color:var(--accent);flex:0 0 86px;}
+.hist-item .h-info{flex:1;font-size:13px;color:var(--sub);line-height:1.6;}
+.hist-item .h-info b{color:var(--ink);font-size:14px;}
+.photo-btn{font-size:13px;color:var(--accent);background:#FFF3E6;border:2px dashed var(--accent);
+  border-radius:999px;padding:8px 16px;cursor:pointer;font-family:inherit;font-weight:bold;}
+#fileInput{display:none;}
+.hidden{display:none !important;}
+footer{margin-top:30px;text-align:center;font-size:12px;color:var(--sub);line-height:2;}
+footer b{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="paws" id="paws"></div>
+<div id="app">
+
+  <!-- 开始页 -->
+  <section id="screen-start" class="screen active">
+    <div class="card center">
+      <div class="bigcat">🐱</div>
+      <h1>猫格<span class="grad">测试</span></h1>
+      <div class="version">量表版 v2.0 · 7点语义差别法</div>
+      <p class="sub">参考MBTI风格的<b>猫咪16型人格量表</b><br/>
+      24道情境题 + 4道彩蛋题 · 约5分钟作答<br/>
+      每道题在<b>两端相反的行为描述</b>之间选一个位置<br/>
+      请根据近3个月你家猫的<b>典型表现</b>，凭第一印象作答</p>
+      <div style="margin-top:20px;">
+        <input type="text" id="catName" maxlength="12" placeholder="给毛孩子起个名字（可选）"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="startQuiz()">开始测试 🎉</button>
+      </div>
+      <div class="quizzes">
+        <div class="quiz-chip"><b>🐾 社交能量</b><br/>E 社牛 ←→ I 独行 · 6题</div>
+        <div class="quiz-chip"><b>👀 感知方式</b><br/>S 务实 ←→ N 幻想 · 6题</div>
+        <div class="quiz-chip"><b>💗 情感模式</b><br/>T 理性 ←→ F 感性 · 6题</div>
+        <div class="quiz-chip"><b>⏰ 生活节奏</b><br/>J 规划 ←→ P 随性 · 6题</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details class="method">
+        <summary>📖 量表编制说明（认真版）</summary>
+        <div class="method-body" id="methodBody"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📜 历史测试记录</div>
+      <div id="histList"><p class="sub">还没有记录，快去测第一只猫吧！</p></div>
+    </div>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-quiz" class="screen">
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="qNum">第 1 / 28 题</span><span id="dimTag">🐾 社交能量</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+      </div>
+      <span class="q-badge" id="qBadge">情境题 · 语义差别</span>
+      <h2 class="qtext" id="qText"></h2>
+      <p class="inst-hint" id="instHint">在标尺上选择最接近你家猫真实表现的一端（中间=难以判断或两者兼有）</p>
+      <div id="qBody"></div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="screen">
+    <div class="card result-head">
+      <div class="avatar" id="avatarBox">🐱</div>
+      <div>
+        <label class="photo-btn" for="fileInput">📷 上传毛孩子照片</label>
+        <input type="file" id="fileInput" accept="image/*"/>
+      </div>
+      <div class="code-line" id="rName"></div>
+      <div class="code-big" id="rCode"></div>
+      <div class="title-big" id="rTitle"></div>
+      <div class="tagline" id="rTagline"></div>
+      <div id="rBreed"></div>
+      <div class="warn-note hidden" id="rWeakNote"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">📊 维度连续得分（1-7，中点=4.0）</div>
+      <div class="radar-wrap"><canvas id="radar" width="250" height="250"></canvas></div>
+      <div class="dim-grid" id="dimBars"></div>
+      <p class="sub" style="font-size:12px;">⚠️ 连续维度分数比16型标签更精确：类型标签仅为便于传播的简化呈现；中点（4.0/7）附近表示该维度倾向不明显。</p>
+    </div>
+    <div class="card">
+      <div class="sec-title">🐾 猫格画像</div>
+      <p class="type-desc" id="rDesc"></p>
+      <div style="margin-top:12px;"><span class="chip">💪 天赋</span><span class="chip">⚠️ 挑战</span><span class="chip">🐈 代表品种</span></div>
+      <div id="rGifts" style="margin-top:4px;"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🏡 专属培养方案</div>
+      <ul class="plan" id="rPlan"></ul>
+      <p class="quote" id="rQuote"></p>
+    </div>
+    <div class="card">
+      <div class="sec-title">📈 统计与信度检验</div>
+      <div id="statsBox"></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">✨ 彩蛋统计（不计分）</div>
+      <p class="sub" id="rBonus" style="text-align:left;"></p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="downloadShare()">🖼️ 生成分享卡片</button>
+      <button class="btn btn-ghost" onclick="copyShareText()">📋 复制测试文案</button>
+      <button class="btn btn-ghost" onclick="restart()">🔄 再测一次</button>
+    </div>
+    <canvas id="shareCanvas" class="hidden" width="640" height="860"></canvas>
+  </section>
+
+</div>
+<footer>
+  <b>猫格测试</b> · 猫咪16型人格测试（独立原创量表，仅供娱乐）<br/>
+  本测试与MBTI官方及任何品牌无关；量表未经过正式信效度检验，<br/>
+  结果不构成专业建议；猫咪健康与行为问题请咨询专业兽医 🐾
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据：24道语义差别题（每维6题，含反向题） =================
+   计分方向说明：
+   - rev=false（正向题）：左端=该维度第一字母（E/S/T/J），选7记7分
+   - rev=true（反向题）：左端=该维度第二字母（I/N/F/P），计分时取 8−原始分
+   反向题用于控制默认反应偏差（acquiescence bias） */
+var QUESTIONS = [
+  // —— E/I 社交能量：从社交互动中获取能量的程度 ——
+  {d:'EI', stem:'家里来了陌生访客时，你家猫的表现：', left:'主动迎客、蹭腿社交', right:'躲藏起来、暗中观察', rev:false},
+  {d:'EI', stem:'你在家时，你家猫对你的跟随程度：', left:'寸步不离、到哪跟哪', right:'各干各的、互不打扰', rev:false},
+  {d:'EI', stem:'呼唤它的名字时，你家猫的反应：', left:'立刻回应、应声跑来', right:'充耳不闻、来不来随缘', rev:false},
+  {d:'EI', stem:'独自在家（独处）时，你家猫的状态：', left:'焦躁不安、频繁叫唤', right:'怡然自得、安然入睡', rev:true},
+  {d:'EI', stem:'与其他猫或动物相处时，你家猫的表现：', left:'主动接近、闻嗅社交', right:'主动回避、保持距离', rev:false},
+  {d:'EI', stem:'你回家推开门时，你家猫的迎接热情程度：', left:'热情高涨、话痨汇报', right:'轻描淡写、抬眼示意', rev:false},
+  // —— S/N 感知方式：依赖直接感官线索 vs 沉浸内在想象 ——
+  {d:'SN', stem:'窗外有鸟或飞虫经过时，你家猫的反应：', left:'立刻锁定追踪、蓄势待扑', right:'视若无睹、毫无反应', rev:false},
+  {d:'SN', stem:'拿到新玩具时，你家猫的第一反应：', left:'直接上手、实操检验', right:'反复审视、先想象玩法', rev:false},
+  {d:'SN', stem:'玩耍时，你家猫更常与之互动的是：', left:'真实声源、光影、虫蚁', right:'自己的尾巴、影子、虚空', rev:false},
+  {d:'SN', stem:'发呆静坐时，你家猫的状态：', left:'沉浸在自己的世界里', right:'持续留意环境的动静', rev:true},
+  {d:'SN', stem:'对墙内或看不见处的细微声响：', left:'高度警觉、竖起耳朵', right:'完全无感、毫不在意', rev:false},
+  {d:'SN', stem:'对「幻想型」互动（如对着空气扑打）：', left:'乐此不疲、经常如此', right:'从不如此、只对真实目标', rev:true},
+  // —— T/F 情感模式：理性边界 vs 情感联结 ——
+  {d:'TF', stem:'你在情绪低落或哭泣时，你家猫的反应：', left:'观察确认后保持距离', right:'立即上前安慰、蹭贴', rev:false},
+  {d:'TF', stem:'未到饭点讨要食物时，你家猫的表现：', left:'安静等待、到点再提醒', right:'极力撒娇、演技全开', rev:false},
+  {d:'TF', stem:'因犯错被责备后，你家猫的状态：', left:'秒变委屈、求安慰', right:'淡定自若、若无其事', rev:true},
+  {d:'TF', stem:'互动被打断（如撸到一半停手）时：', left:'坦然离开、不以为意', right:'执着坚持、扒手要求继续', rev:false},
+  {d:'TF', stem:'表达亲近的方式更接近：', left:'守护陪伴、默默跟随', right:'疯狂蹭舔、露肚贴贴', rev:false},
+  {d:'TF', stem:'当你心情变化（如开心或烦躁）时，你家猫的回应：', left:'明显同步、随你情绪起伏', right:'基本不受影响、保持自我', rev:true},
+  // —— J/P 生活节奏：结构化可预测 vs 灵活自发 ——
+  {d:'JP', stem:'每天的进食时间：', left:'固定守时、到点蹲守', right:'随时随性、全看心情', rev:false},
+  {d:'JP', stem:'日常作息的整体规律性：', left:'非常规律、昼夜分明', right:'随机多变、昼夜颠倒', rev:false},
+  {d:'JP', stem:'对自身领地与物品摆放的态度：', left:'秩序井然、不许乱动', right:'随意散乱、毫不在意', rev:false},
+  {d:'JP', stem:'面对新事物（新窝、新家具）时：', left:'先谨慎检视、再接纳使用', right:'直接扑上、立刻体验', rev:false},
+  {d:'JP', stem:'日常安排被打乱（如喂食推迟）时：', left:'毫不在意、随遇而安', right:'明显不适、抗议提醒', rev:true},
+  {d:'JP', stem:'一天活动节奏更接近：', left:'按部就班、有固定流程', right:'随机即兴、想到啥做啥', rev:false}
+];
+
+/* ============ 数据：4道彩蛋题（不计分、不参与信度计算） ============ */
+var BONUS = [
+  {q:'🍣 彩蛋题：你家猫最像哪种食物？', opts:['三文鱼寿司','炸鸡','布丁','麻辣烫']},
+  {q:'📱 彩蛋题：如果猫会发朋友圈，最常发什么？', opts:['自拍九宫格','深夜emo文学','美食打卡','转发：今日宜睡觉']},
+  {q:'👑 彩蛋题：你家猫上辈子可能是？', opts:['山大王','宫廷御猫','流浪诗人','程序员']},
+  {q:'🎂 彩蛋题：你家猫的年度愿望是？', opts:['罐头自由','征服世界','睡满24小时','看懂两脚兽']}
+];
+var BONUS_KEYS = ['🍣','📱','👑','🎂'];
+
+/* ============ 数据：16型猫格 ============ */
+var TYPES = {
+  ENFJ:{title:'猫界外交官', emoji:'🤝', breed:'布偶猫',
+    tagline:'见谁都熟，全家人的气氛担当',
+    desc:'热情、粘人、对每一位客人都一视同仁地蹭。它相信世界充满善意，是家庭关系的润滑剂，也是全家最爱的那只「人来疯」。',
+    gifts:['社交天赋：见人自来熟，家里来客人它负责暖场','情感敏锐：能感知家人情绪，主动陪伴安慰'],
+    challenges:['太热情容易累，需要独处充电','有分离焦虑倾向，你出门它会很失落'],
+    plan:[
+      '<b>每日互动：</b>早晚各15分钟互动游戏；出门前留一件你常穿的衣服安抚它',
+      '<b>环境布置：</b>窗边瞭望台+多猫社交玩具，让它当「门面担当」',
+      '<b>训练重点：</b>逐步脱敏「你出门」这件事，从短时间离开练起',
+      '<b>雷区：</b>不要长时间冷落它，它会偷偷emo'
+    ],
+    human:'爱热闹、经常在家招待朋友的铲屎官',
+    quote:'只要你在，哪里都是猫生巅峰。'},
+  ENFP:{title:'快乐小狗猫', emoji:'🎉', breed:'暹罗猫',
+    tagline:'猫身狗魂，快乐永动机',
+    desc:'好奇心爆棚的快乐制造机，每天都在发现新玩法。它是猫里的「小狗」：热情、话痨、永远在探索新事物。',
+    gifts:['快乐感染力：全家因它而热闹','创造力：任何东西都能被它玩出花来'],
+    challenges:['三分钟热度，玩具买一堆玩两天就腻','话痨附体，半夜也要拉着你聊天'],
+    plan:[
+      '<b>每日互动：</b>每天2次高强度游戏，每周换一种新玩法保持新鲜感',
+      '<b>环境布置：</b>轮换玩具、藏食玩具，让它每天有「新大陆」可探索',
+      '<b>训练重点：</b>固定睡前游戏仪式，消耗精力减少夜间闹腾',
+      '<b>雷区：</b>别让它无聊——无聊=拆家的前奏'
+    ],
+    human:'精力充沛、愿意陪玩的铲屎官',
+    quote:'快乐就是今天又发现了新大陆！'},
+  ENTJ:{title:'猫中董事长', emoji:'💼', breed:'缅因猫',
+    tagline:'家里真正的管理者',
+    desc:'气场两米八的霸气大猫，巡视领地像视察公司。它不允许任何事物脱离掌控——包括你。威严、果断、说一不二。',
+    gifts:['领导力：多猫家庭的天然话事人','执行力：想做的事（比如开柜门）一定能做到'],
+    challenges:['控制欲强，不太服管教','固执，认准的事九头牛拉不回'],
+    plan:[
+      '<b>每日互动：</b>给它「工作」——巡逻任务、寻回游戏，让它有成就感',
+      '<b>环境布置：</b>高处领地+专属大猫窝，保障它的「董事长办公室」',
+      '<b>训练重点：</b>用「交换」代替强迫，尊重它的决策感',
+      '<b>雷区：</b>不要当众挑战它的权威，它会记仇'
+    ],
+    human:'尊重它、能跟它「谈判」的铲屎官',
+    quote:'这个家，我说了算。'},
+  ENTP:{title:'拆家发明家', emoji:'🔧', breed:'奶牛猫',
+    tagline:'聪明到需要专门防它',
+    desc:'猫中爱迪生，拆家小能手。它的大脑永远在运转：怎么开门、怎么开柜子、怎么把东西弄下来。捣蛋是它表达聪明的方式。',
+    gifts:['超强智商：会开柜门、会按门把手','问题解决力：一切障碍都是挑战'],
+    challenges:['破坏力惊人，家具杀手','精力无限，充电两分钟待机两小时'],
+    plan:[
+      '<b>每日互动：</b>每天1-2次益智玩具+躲猫猫游戏，消耗脑力比消耗体力更有效',
+      '<b>环境布置：</b>贵重物品收好，提供大量可拆的纸箱玩具',
+      '<b>训练重点：</b>「替代品」策略——它拆什么，就给它一个更值得拆的',
+      '<b>雷区：</b>惩罚无效，它只会把拆家当成游戏升级'
+    ],
+    human:'聪明、幽默、心大的铲屎官',
+    quote:'这不是拆家，这是产品测试。'},
+  ESFJ:{title:'贴心大管家', emoji:'🧹', breed:'金渐层',
+    tagline:'全家人的暖心管家',
+    desc:'温柔周到的守护者，记得每个人的习惯，会「照顾」全家。它是猫咪界的居委会主任，关心每个家庭成员过得好不好。',
+    gifts:['体贴入微：跟着你忙前忙后「帮忙」','顾家：守护全家人的作息规律'],
+    challenges:['容易操心，家里一变动它就焦虑','太在意家人，分离时会不安'],
+    plan:[
+      '<b>每日互动：</b>固定时间的陪伴+梳毛仪式，它很享受「服务感」',
+      '<b>环境布置：</b>保持环境稳定熟悉，减少大变动',
+      '<b>训练重点：</b>新事物逐步引入，提前铺垫再落地',
+      '<b>雷区：</b>不要频繁搬家或大改家具，它会压力爆表'
+    ],
+    human:'喜欢被「照顾」、生活规律的家庭型铲屎官',
+    quote:'你们都好好的，我就放心了。'},
+  ESFP:{title:'舞台巨星猫', emoji:'🌟', breed:'德文卷毛猫',
+    tagline:'天生表演型人格',
+    desc:'家里的气氛组组长，随时准备表演：翻跟头、追尾巴、假装晕倒。它爱观众的欢呼，你越笑它越来劲。',
+    gifts:['表演欲：随时随地逗你开心','感染力：全家快乐的源泉'],
+    challenges:['需要大量关注，冷落它就开始「作妖」','人来疯，容易兴奋过头'],
+    plan:[
+      '<b>每日互动：</b>把互动变成「表演时间」，鼓掌+零食双鼓励',
+      '<b>环境布置：</b>给它舞台——猫爬架+落地窗展台',
+      '<b>训练重点：</b>用正向奖励固定「才艺」，把捣蛋引导成表演',
+      '<b>雷区：</b>别对它冷漠，它需要观众'
+    ],
+    human:'爱笑、愿意当观众和粉丝的铲屎官',
+    quote:'灯光！音乐！看我的！'},
+  ESTJ:{title:'纪律委员猫', emoji:'🚨', breed:'中华狸花猫',
+    tagline:'家里秩序的守护者',
+    desc:'天生的规矩派：吃饭要准时，巡逻有路线，全家都要守规矩。它是猫中班长，谁破坏秩序它管谁。',
+    gifts:['自律：作息比闹钟还准','责任感：认真巡逻，守护全家'],
+    challenges:['固执己见，难以变通','爱管闲事，对「不守规矩」的人不满'],
+    plan:[
+      '<b>每日互动：</b>固定时间喂食+巡逻陪伴，保持仪式感',
+      '<b>环境布置：</b>家具布局保持稳定，别随意移动它的「管辖范围」',
+      '<b>训练重点：</b>改变习惯要缓慢渐进，给它充分的适应期',
+      '<b>雷区：</b>突然改变它的作息，它会抗议'
+    ],
+    human:'生活规律、同样讲究秩序的铲屎官',
+    quote:'规矩，就是规矩。'},
+  ESTP:{title:'极限运动猫', emoji:'🏄', breed:'阿比西尼亚猫',
+    tagline:'猫中极限运动员',
+    desc:'永远在动的能量体：上蹿下跳是日常，冰箱顶是它的观景台。它热爱一切刺激，静止对它来说是折磨。',
+    gifts:['运动天赋：跳高攀爬全能选手','勇敢：新环境适应极快'],
+    challenges:['精力过剩，容易误伤家具','胆子太大，危险的地方也敢去'],
+    plan:[
+      '<b>每日互动：</b>每天2次高强度运动：逗猫棒、巡回、攀爬游戏',
+      '<b>环境布置：</b>高猫爬架+安全窗台，满足攀爬欲',
+      '<b>训练重点：</b>睡前耗尽精力，保证夜间安稳',
+      '<b>雷区：</b>别养在没有防护的高层，它真的敢跳'
+    ],
+    human:'活力四射、爱运动的铲屎官',
+    quote:'静止？那是什么？'},
+  INFJ:{title:'忧郁诗人猫', emoji:'🌙', breed:'俄罗斯蓝猫',
+    tagline:'安静的灵魂，深邃的眼神',
+    desc:'安静、神秘、仿佛在思考猫生终极问题。它爱你在身边，但不需要你打扰；它的爱深沉而克制，懂的人自然懂。',
+    gifts:['灵性：好像真的听得懂你说的话','安静陪伴：存在即治愈'],
+    challenges:['高敏感，噪音和变动都让它不安','慢热，对陌生人戒备心强'],
+    plan:[
+      '<b>每日互动：</b>安静陪伴为主：轻声细语+缓慢眨眼（猫语「我爱你」）',
+      '<b>环境布置：</b>安静角落+封闭猫窝，给它一个独处圣所',
+      '<b>训练重点：</b>用耐心和时间建立信任，不要强撸',
+      '<b>雷区：</b>不要在它害怕时强行抱它，信任重建很难'
+    ],
+    human:'温柔、安静、懂分寸的铲屎官',
+    quote:'我不说，但你都懂。'},
+  INFP:{title:'梦想文艺猫', emoji:'🌸', breed:'波斯猫',
+    tagline:'慵懒的文艺青年',
+    desc:'优雅、慵懒、活在自己的节奏里。它喜欢窗边的阳光、缓慢的时光和一切美好的东西。名利都是浮云，舒服最重要。',
+    gifts:['治愈力：看着它心情就变好','低需求：给点阳光就灿烂'],
+    challenges:['敏感玻璃心，语气重一点就受伤','懒，运动量严重不足'],
+    plan:[
+      '<b>每日互动：</b>温柔的梳毛+轻声互动，节奏放慢一点',
+      '<b>环境布置：</b>阳光窗台+软垫，文艺猫生标配',
+      '<b>训练重点：</b>用零食诱惑少量运动，别强求',
+      '<b>雷区：</b>不要大声呵斥，它的心会碎'
+    ],
+    human:'温柔浪漫、生活有仪式感的铲屎官',
+    quote:'人生嘛，晒太阳就够了。'},
+  INTJ:{title:'高冷学霸猫', emoji:'🎓', breed:'黑猫',
+    tagline:'智商碾压全家的战略家',
+    desc:'高智商、高冷、高效。它观察一切，算计一切，只有它主动时你才撸得到它。你以为你在养它，其实是它在考察你。',
+    gifts:['智商：会开门、会算时间、会规划路线','独立：不需要你哄，自己安排一切'],
+    challenges:['高冷，不轻易示好','原则性强，不喜欢被打扰'],
+    plan:[
+      '<b>每日互动：</b>尊重它的节奏，它来找你时认真回应',
+      '<b>环境布置：</b>独立空间+益智玩具，让它「搞研究」',
+      '<b>训练重点：</b>逻辑训练——做到就奖励，它明白规则后就非常配合',
+      '<b>雷区：</b>不要强迫互动，它会把强撸的人拉黑'
+    ],
+    human:'聪明、独立、懂边界感的铲屎官',
+    quote:'我允许你撸我，仅此一次。'},
+  INTP:{title:'沉思哲学家猫', emoji:'🧠', breed:'斯芬克斯猫',
+    tagline:'猫中爱因斯坦，脑内剧场永不散场',
+    desc:'每天有大半时间在发呆——但那不是发呆，是思考。它研究一切：光影、水流、你的行为逻辑。它可能正在思考：为什么罐头是必要的。',
+    gifts:['深度思考：总能找到开柜子的新方法','不添乱：思考型的破坏最少'],
+    challenges:['极度慢热，感情表达很含蓄','兴趣跳跃，三分钟热度切换'],
+    plan:[
+      '<b>每日互动：</b>提供「研究素材」：会动的光斑、流水、益智玩具',
+      '<b>环境布置：</b>安静+有观察窗，让它安心当「研究员」',
+      '<b>训练重点：</b>用解谜型玩具激发它，它享受解题过程',
+      '<b>雷区：</b>不要用吵闹的环境打断它的「研究时间」'
+    ],
+    human:'喜欢安静、也爱琢磨事的铲屎官',
+    quote:'我在思考，别打断。'},
+  ISFJ:{title:'温柔小棉袄', emoji:'🧸', breed:'异国短毛猫',
+    tagline:'默默爱你的小暖炉',
+    desc:'安静温柔，默默守护。它不擅长大声表达爱，但会在你难过时趴在旁边，在你睡觉时守着你。它是猫界最可靠的温暖。',
+    gifts:['温柔陪伴：情绪价值拉满','忠诚：认定你就不离不弃'],
+    challenges:['害羞，陌生环境易紧张','心事重，不开心时只是默默躲起来'],
+    plan:[
+      '<b>每日互动：</b>固定梳毛+轻声说话，给它充足安全感',
+      '<b>环境布置：</b>熟悉稳定的家+柔软猫窝',
+      '<b>训练重点：</b>温柔耐心的正向引导，它学得慢但记得牢',
+      '<b>雷区：</b>不要突然大声或粗暴，它会默默记很久'
+    ],
+    human:'需要被治愈、喜欢安稳生活的铲屎官',
+    quote:'我在呢，一直都在。'},
+  ISFP:{title:'佛系艺术猫', emoji:'🎨', breed:'临清狮子猫',
+    tagline:'慢生活的艺术家',
+    desc:'优雅随性，佛系看淡一切。它对世界有一套自己的审美：今天的光影不错，这朵花可以闻。不争不抢，岁月静好。',
+    gifts:['审美在线：优雅的坐姿都是一道风景','随和：几乎不添乱'],
+    challenges:['太佛系，运动量不足易发胖','慢热+怕生，社交回避'],
+    plan:[
+      '<b>每日互动：</b>安静陪伴+轻柔游戏，它喜欢舒缓节奏',
+      '<b>环境布置：</b>窗边赏景位+软垫，艺术猫生的基础',
+      '<b>训练重点：</b>用零食逐步鼓励运动，防胖不能靠它自觉',
+      '<b>雷区：</b>别逼它社交，它只想做自己'
+    ],
+    human:'同样佛系、尊重它节奏的铲屎官',
+    quote:'慢慢来，比较快。'},
+  ISTJ:{title:'老干部猫', emoji:'📋', breed:'英短蓝猫',
+    tagline:'稳重靠谱的猫中老干部',
+    desc:'严肃、稳重、一丝不苟。吃饭准时，睡觉准时，巡逻准时。它不喜欢惊喜，只喜欢按部就班的安稳日子。',
+    gifts:['靠谱：作息规律，从不半夜闹腾','稳重：情绪稳定，家里的大场面担当'],
+    challenges:['固执，习惯很难改','慢热，接受新事物要很久'],
+    plan:[
+      '<b>每日互动：</b>固定仪式认真执行：喂食、梳毛、巡逻',
+      '<b>环境布置：</b>保持熟悉布局，别乱动它的东西',
+      '<b>训练重点：</b>任何改变都要「预告+渐进」，给它适应时间',
+      '<b>雷区：</b>别突然改变安排，老干部会罢工抗议'
+    ],
+    human:'生活规律、喜欢安稳的铲屎官',
+    quote:'一切按计划进行。'},
+  ISTP:{title:'孤傲猎手', emoji:'🐾', breed:'孟加拉豹猫',
+    tagline:'独来独往的顶级猎手',
+    desc:'独立、冷静、身手矫健。它不需要太多陪伴，但需要足够的空间和挑战。它是猫中的隐士，也是窗台上的顶级掠食者。',
+    gifts:['独立：不粘人，好养活','狩猎本能：家里的虫子和老鼠都归它管'],
+    challenges:['高冷疏离，互动感弱','精力旺盛，需要大量运动消耗'],
+    plan:[
+      '<b>每日互动：</b>高强度狩猎游戏（逗猫棒模拟猎物），它认真时全情投入',
+      '<b>环境布置：</b>垂直空间+隐藏点，满足狩猎与独处需求',
+      '<b>训练重点：</b>「猎物」奖励法（玩具+零食），它非常吃这套',
+      '<b>雷区：</b>不要强行抱它，它需要掌控感'
+    ],
+    human:'独立、不粘人、尊重猫空间的铲屎官',
+    quote:'你忙你的，我猎我的。'}
+};
+
+var DIMS = {
+  EI:{name:'社交能量', a:'E·社牛', b:'I·独行', icon:'🐾'},
+  SN:{name:'感知方式', a:'S·务实', b:'N·幻想', icon:'👀'},
+  TF:{name:'情感模式', a:'T·理性', b:'F·感性', icon:'💗'},
+  JP:{name:'生活节奏', a:'J·规划', b:'P·随性', icon:'⏰'}
+};
+var DIM_ORDER = ['EI','SN','TF','JP'];
+var FIRST_LETTER = {EI:'E', SN:'S', TF:'T', JP:'J'};
+var SECOND_LETTER = {EI:'I', SN:'N', TF:'F', JP:'P'};
+var DIM_INDEX = {EI:0, SN:1, TF:2, JP:3};
+var STRENGTH_LABEL = {strong:'强倾向', med:'中等倾向', weak:'弱倾向'};
+
+/* ============ 状态 ============ */
+var state = {name:'', order:[], idx:0, raws:{}, lastAligned:{}, bonus:[], photo:null, current:null};
+
+/* ============ 安全存储 ============ */
+function storage(){
+  try{ var t='__catmbti_test__'; localStorage.setItem(t,'1'); localStorage.removeItem(t); return localStorage; }
+  catch(e){ var mem={}; return {getItem:function(k){return mem[k]||null;}, setItem:function(k,v){mem[k]=v;}, removeItem:function(k){delete mem[k];}}; }
+}
+function loadHist(){ try{ return JSON.parse(storage().getItem('catmbti_hist')||'[]'); }catch(e){ return []; } }
+function saveHist(list){ try{ storage().setItem('catmbti_hist', JSON.stringify(list)); }catch(e){} }
+
+/* ============ 计分函数 ============ */
+// 对齐计分：正向题 aligned=原始分；反向题 aligned=8−原始分（高分恒指向第一字母 E/S/T/J）
+function alignedOf(q, raw){ return q.rev ? 8-raw : raw; }
+
+/* ============ 开始页 ============ */
+function buildMethod(){
+  // 双向细目表（blueprint）
+  var rows = '';
+  var totalF = 0, totalR = 0;
+  for(var i=0;i<DIM_ORDER.length;i++){
+    var d = DIM_ORDER[i];
+    var items = QUESTIONS.filter(function(q){ return q.d===d; });
+    var f = items.filter(function(q){ return !q.rev; }).length;
+    var r = items.length - f;
+    totalF += f; totalR += r;
+    rows += '<tr><td>'+DIMS[d].icon+' '+DIMS[d].name+'（'+FIRST_LETTER[d]+'/'+SECOND_LETTER[d]+'）</td><td>'+f+'</td><td>'+r+'</td><td>'+items.length+'</td></tr>';
+  }
+  var html =
+    '<h4>1. 编制目的与定位</h4>'+
+    '本量表为娱乐性质的猫咪性格自陈测量工具，由饲主代答，用于生成趣味性格标签及培养建议。'+
+    '量表为独立原创内容，维度命名参考流行人格分类框架的表述形式，<b>与任何官方量表及品牌无关</b>。'+
+    '<h4>2. 理论依据</h4>'+
+    '量表形式采用语义差别法（Semantic Differential, Osgood, Suci &amp; Tannenbaum, 1957）：每题呈现一对相反的行为锚点，作答者在连续标尺上选择位置。'+
+    '四维结构（社交能量/感知方式/情感模式/生活节奏）借鉴特质论传统中关于外向性、开放性、宜人性与尽责性的概念框架（cf. Goldberg, 1990），'+
+    '并转化为猫的行为观察指标，而非直接改编任何现成量表。'+
+    '<h4>3. 维度操作性定义</h4>'+
+    '<table><tr><th>维度</th><th>操作性定义（高分端 → 低分端）</th></tr>'+
+    '<tr><td>🐾 E/I 社交能量</td><td>从社交互动中获取能量的程度：主动寻求互动、独处耐受低（E）→ 独处自足、社交回避（I）</td></tr>'+
+    '<tr><td>👀 S/N 感知方式</td><td>信息加工风格：依赖直接感官线索与具体事物（S）→ 沉浸于内在想象与可能性（N）</td></tr>'+
+    '<tr><td>💗 T/F 情感模式</td><td>回应风格：以理性边界与任务逻辑为主（T）→ 以情感联结与情绪同步为主（F）</td></tr>'+
+    '<tr><td>⏰ J/P 生活节奏</td><td>生活组织方式：偏好结构化、可预测（J）→ 偏好灵活、自发（P）</td></tr></table>'+
+    '<h4>4. 量表形式与题项</h4>'+
+    '共 24 道情境题，每题采用 7 点语义差别标尺（1=最接近左端，7=最接近右端，4=难以判断或两者兼有）；'+
+    '另附 4 道不计分彩蛋题。各维度 6 题，其中含 <b>反向题</b>（计分取 8−原始分）以控制默认反应偏差。'+
+    '施测顺序采用四维度轮换（平衡顺序效应）。'+
+    '<h4>5. 双向细目表（内容效度依据）</h4>'+
+    '<table><tr><th>维度</th><th>正向题</th><th>反向题</th><th>合计</th></tr>'+rows+
+    '<tr><td><b>合计</b></td><td><b>'+totalF+'</b></td><td><b>'+totalR+'</b></td><td><b>'+QUESTIONS.length+'</b></td></tr></table>'+
+    '<h4>6. 计分与判定规则</h4>'+
+    '① 每题按方向对齐后计 1–7 分；② 维度总分 = 该维 6 题之和（范围 6–42，中点 24，折算均分 1–7）；'+
+    '③ 维度倾向百分比 = (总分−6)/36×100%，&gt;50% 判为第一字母，&lt;50% 判为第二字母；'+
+    '④ 恰为 50%（均分 4.0/7）时，按该维度最后作答一题的倾向方向判定，并标注为弱倾向；'+
+    '⑤ 倾向强度：|百分比−50%| ≥ 25% 为强倾向，≥12.5% 为中等，其余为弱倾向。'+
+    '<h4>7. 信度检验</h4>'+
+    '结果页自动基于<b>本机历史记录</b>计算各维度 Cronbach\'s α 系数（Cronbach, 1951）与总体 α。'+
+    'α ≥ 0.70 通常视为内部一致性可接受；本机样本量小且非随机抽样，结果仅作参考。'+
+    '<h4>8. 效度说明与局限</h4>'+
+    '内容效度：题项均由维度操作性定义派生（见双向细目表）。结构效度、重测信度等<b>尚未经正式施测检验</b>；'+
+    '样本为自愿作答者，存在自选择偏差；量表为娱乐用途，<b>不构成任何诊断或专业评估</b>。'+
+    '<h4>9. 施测说明</h4>'+
+    '由饲主根据猫<b>近3个月</b>的典型表现代答；请凭第一印象作答，每题作答时间不宜超过 10 秒；'+
+    '多猫家庭请每只猫分别施测。'+
+    '<h4>10. 参考文献</h4>'+
+    '<p class="ref">Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <i>Psychometrika</i>, 16, 297–334.<br/>'+
+    'Goldberg, L. R. (1990). An alternative "description of personality": The Big-Five factor structure. <i>Journal of Personality and Social Psychology</i>, 59, 1216–1229.<br/>'+
+    'Osgood, C. E., Suci, G. J., &amp; Tannenbaum, P. H. (1957). <i>The measurement of meaning</i>. University of Illinois Press.</p>';
+  document.getElementById('methodBody').innerHTML = html;
+}
+function renderHist(){
+  var list = loadHist();
+  var box = document.getElementById('histList');
+  if(!list.length){ box.innerHTML = '<p class="sub">还没有记录，快去测第一只猫吧！</p>'; return; }
+  var html = '';
+  for(var i=list.length-1;i>=0;i--){
+    var h = list[i];
+    html += '<div class="hist-item" onclick="viewHist('+i+')">'+
+      '<div class="h-code">'+h.code+'</div>'+
+      '<div class="h-info"><b>'+h.name+'</b> · '+h.title+'<br/>'+h.date+'</div></div>';
+  }
+  box.innerHTML = html;
+}
+function startQuiz(){
+  var nameInput = document.getElementById('catName');
+  state.name = nameInput.value.trim() || '毛孩子';
+  state.idx = 0; state.raws = {}; state.lastAligned = {}; state.bonus = []; state.photo = null; state.current = null;
+  // 顺序平衡：四维轮换出题，前4个区组后各插1道彩蛋
+  var order = [];
+  for(var b=0;b<6;b++){
+    for(var i=0;i<DIM_ORDER.length;i++){
+      var d = DIM_ORDER[i];
+      order.push({kind:'q', d:d, qi:DIM_INDEX[d]*6+b});
+    }
+    if(b<4) order.push({kind:'b', bi:b});
+  }
+  state.order = order;
+  show('screen-quiz');
+  renderQ();
+}
+function renderQ(){
+  var item = state.order[state.idx];
+  var total = state.order.length;
+  document.getElementById('qNum').textContent = '第 '+(state.idx+1)+' / '+total+' 题';
+  document.getElementById('progFill').style.width = (state.idx/total*100)+'%';
+  var badge = document.getElementById('qBadge');
+  var dimTag = document.getElementById('dimTag');
+  var body = document.getElementById('qBody');
+  var hint = document.getElementById('instHint');
+  if(item.kind==='q'){
+    var q = QUESTIONS[item.qi];
+    var d = DIMS[item.d];
+    badge.textContent = '情境题 · 语义差别'+(q.rev?'（反向题）':'');
+    badge.className = 'q-badge';
+    dimTag.textContent = d.icon+' '+d.name;
+    hint.style.display = 'block';
+    document.getElementById('qText').textContent = q.stem;
+    var dots = '';
+    for(var v=1;v<=7;v++){
+      dots += '<button class="sd-dot" onclick="chooseQ('+item.qi+','+v+')">'+v+'</button>';
+    }
+    body.innerHTML =
+      '<div class="sd-scale">'+
+        '<div class="sd-anchor left"><b>'+q.left+'</b></div>'+
+        '<div class="sd-dots">'+dots+'</div>'+
+        '<div class="sd-anchor right"><b>'+q.right+'</b></div>'+
+      '</div>'+
+      '<div class="mid-note">1 ← 更接近左端 · 4 = 难以判断或两者兼有 · 更接近右端 → 7</div>';
+  }else{
+    var bq = BONUS[item.bi];
+    badge.textContent = '✨ 彩蛋题（不计分 · 不参与信度计算）';
+    badge.className = 'q-badge bonus';
+    dimTag.textContent = '🎲 轻松一下';
+    hint.style.display = 'none';
+    document.getElementById('qText').textContent = bq.q;
+    var html = '';
+    var letters = ['A','B','C','D'];
+    for(var j=0;j<bq.opts.length;j++){
+      html += '<button class="opt" onclick="chooseB('+item.bi+','+j+')"><span class="letter '+letters[j]+'">'+letters[j]+'</span><span>'+bq.opts[j]+'</span></button>';
+    }
+    body.innerHTML = '<div class="opts">'+html+'</div>';
+  }
+}
+function chooseQ(qi, v){
+  var q = QUESTIONS[qi];
+  state.raws[qi] = v;
+  state.lastAligned[q.d] = alignedOf(q, v);
+  var dots = document.querySelectorAll('#qBody .sd-dot');
+  for(var i=0;i<dots.length;i++){
+    dots[i].disabled = true;
+    if(i+1===v) dots[i].classList.add('sel');
+  }
+  setTimeout(next, 320);
+}
+function chooseB(bi, j){
+  state.bonus.push({q:BONUS[bi].q, ans:BONUS[bi].opts[j]});
+  var btns = document.querySelectorAll('#qBody .opt');
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled = true;
+    if(i===j) btns[i].classList.add('sel');
+  }
+  toast('彩蛋记录成功 ✨');
+  setTimeout(next, 380);
+}
+function next(){
+  state.idx++;
+  if(state.idx>=state.order.length){ finish(); } else { renderQ(); }
+}
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+}
+
+/* ============ 计分与判定 ============ */
+function finish(){
+  var pcts = {}, code = '', weakDims = [];
+  for(var i=0;i<DIM_ORDER.length;i++){
+    var d = DIM_ORDER[i];
+    var sum = 0, last = null;
+    for(var j=0;j<QUESTIONS.length;j++){
+      if(QUESTIONS[j].d===d && state.raws[j]!==undefined){
+        var al = alignedOf(QUESTIONS[j], state.raws[j]);
+        sum += al; last = al;
+      }
+    }
+    var mean = sum/6;
+    var pct = (sum-6)/36*100;
+    var first = FIRST_LETTER[d], second = SECOND_LETTER[d];
+    var letter;
+    if(pct>50){ letter = first; }
+    else if(pct<50){ letter = second; }
+    else { letter = last>=4 ? first : second; } // 中点规则：按该维最后作答题的倾向方向
+    var diff = Math.abs(pct-50);
+    var strength = diff>=25 ? 'strong' : (diff>=12.5 ? 'med' : 'weak');
+    if(strength==='weak') weakDims.push(d);
+    code += letter;
+    pcts[d] = {first:first, second:second, pct:Math.round(pct), letter:letter, mean:Math.round(mean*10)/10, strength:strength};
+  }
+  state.current = {code:code, pcts:pcts};
+  // 保存完整原始作答（用于信度计算）
+  var items = [];
+  for(var k=0;k<QUESTIONS.length;k++) items.push(state.raws[k]!==undefined ? state.raws[k] : null);
+  var rec = {name:state.name, code:code, title:TYPES[code].title, date:new Date().toLocaleString(),
+    pcts:pcts, bonus:state.bonus.map(function(b){return b.ans;}), items:items, ver:2};
+  var hist = loadHist();
+  hist.push(rec);
+  saveHist(hist);
+  renderResult(rec);
+  show('screen-result');
+  window.scrollTo(0,0);
+}
+
+/* ============ 结果页渲染 ============ */
+function normPct(p){
+  return {
+    first:p.first, second:p.second,
+    pct:Math.round(p.pct||0),
+    letter:p.letter,
+    mean:p.mean!==undefined ? p.mean : Math.round((p.pct/100*6+1)*10)/10,
+    strength:p.strength || (Math.abs(p.pct-50)>=25?'strong':(Math.abs(p.pct-50)>=12.5?'med':'weak'))
+  };
+}
+function renderResult(rec){
+  var t = TYPES[rec.code];
+  document.getElementById('rName').textContent = rec.name+' 的猫格是';
+  document.getElementById('rCode').textContent = rec.code;
+  document.getElementById('rTitle').textContent = t.emoji+' '+t.title;
+  document.getElementById('rTagline').textContent = t.tagline;
+  document.getElementById('rBreed').innerHTML = '<span class="chip">🐈 代表品种联想：'+t.breed+'</span><span class="chip">👤 最佳铲屎官：'+t.human+'</span>';
+  document.getElementById('rDesc').textContent = t.desc;
+  var giftsHtml = '';
+  t.gifts.forEach(function(g,i){ giftsHtml += '<ul class="plan" style="margin-top:8px;"><li><b>'+(i===0?'💪 天赋':'⚠️ 挑战')+'：</b>'+g+'</li></ul>'; });
+  t.challenges.forEach(function(g){ giftsHtml += '<ul class="plan"><li><b>⚠️ 挑战：</b>'+g+'</li></ul>'; });
+  document.getElementById('rGifts').innerHTML = giftsHtml;
+  var planHtml = '';
+  t.plan.forEach(function(p){ planHtml += '<li>'+p+'</li>'; });
+  document.getElementById('rPlan').innerHTML = planHtml;
+  document.getElementById('rQuote').textContent = '——「'+t.quote+'」';
+  // 弱倾向提示
+  var weak = [];
+  for(var i=0;i<DIM_ORDER.length;i++){
+    var p = normPct(rec.pcts[DIM_ORDER[i]]);
+    if(p.strength==='weak') weak.push(DIMS[DIM_ORDER[i]].name);
+  }
+  var weakNote = document.getElementById('rWeakNote');
+  if(weak.length){
+    weakNote.classList.remove('hidden');
+    weakNote.textContent = '⚠️ 检测到弱倾向维度：'+weak.join('、')+'。该维度得分接近中点（4.0/7），类型判定置信度有限，建议观察2周后复测。';
+  } else {
+    weakNote.classList.add('hidden');
+  }
+  // 彩蛋
+  var bonusHtml = '';
+  for(var m=0;m<rec.bonus.length;m++){
+    bonusHtml += '· '+BONUS_KEYS[m]+' '+BONUS[m].q.replace(/^.*?：/,'')+' → <b>'+rec.bonus[m]+'</b><br/>';
+  }
+  document.getElementById('rBonus').innerHTML = bonusHtml || '无';
+  drawRadar(rec.pcts);
+  drawBars(rec.pcts);
+  renderStats();
+  resetAvatar();
+  renderHist();
+}
+function drawRadar(pcts){
+  var canvas = document.getElementById('radar');
+  var ctx = canvas.getContext('2d');
+  var W = canvas.width, H = canvas.height, cx = W/2, cy = H/2, R = 88;
+  ctx.clearRect(0,0,W,H);
+  var labels = [['E/I','社交能量'],['S/N','感知方式'],['T/F','情感模式'],['J/P','生活节奏']];
+  var angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+  for(var g=1;g<=3;g++){
+    ctx.beginPath();
+    for(var i=0;i<=4;i++){
+      var a = angles[i%4], r = R*g/3;
+      var x = cx+Math.cos(a)*r, y = cy+Math.sin(a)*r;
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='rgba(255,140,90,.22)'; ctx.lineWidth=1; ctx.stroke();
+  }
+  for(var j=0;j<4;j++){
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(angles[j])*R, cy+Math.sin(angles[j])*R);
+    ctx.strokeStyle='rgba(255,140,90,.3)'; ctx.stroke();
+    var lx = cx+Math.cos(angles[j])*(R+24), ly = cy+Math.sin(angles[j])*(R+24);
+    ctx.fillStyle='#9C8571'; ctx.font='bold 13px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(labels[j][0], lx, ly);
+    ctx.font='10px sans-serif'; ctx.fillStyle='#C4B19C';
+    ctx.fillText(labels[j][1], lx, ly+15);
+  }
+  ctx.beginPath();
+  for(var m2=0;m2<4;m2++){
+    var val = normPct(pcts[DIM_ORDER[m2]]).pct/100;
+    var rx = cx+Math.cos(angles[m2])*R*val, ry = cy+Math.sin(angles[m2])*R*val;
+    if(m2===0) ctx.moveTo(rx,ry); else ctx.lineTo(rx,ry);
+  }
+  ctx.closePath();
+  ctx.fillStyle='rgba(255,140,90,.35)'; ctx.fill();
+  ctx.strokeStyle='#FF8C5A'; ctx.lineWidth=2.5; ctx.stroke();
+  for(var n=0;n<4;n++){
+    var v = normPct(pcts[DIM_ORDER[n]]).pct/100;
+    ctx.beginPath(); ctx.arc(cx+Math.cos(angles[n])*R*v, cy+Math.sin(angles[n])*R*v, 4.5, 0, Math.PI*2);
+    ctx.fillStyle='#FF8C5A'; ctx.fill();
+  }
+}
+function drawBars(pcts){
+  var html = '';
+  for(var i=0;i<DIM_ORDER.length;i++){
+    var d = DIM_ORDER[i], p = normPct(pcts[d]), m = DIMS[d];
+    html += '<div class="dim-bar-card"><div class="dim-name">'+m.icon+' '+m.name+'（'+p.letter+'）</div>'+
+      '<div class="bar-track"><div class="bar-a" style="width:'+p.pct+'%"></div><div class="bar-b" style="width:'+(100-p.pct)+'%"></div></div>'+
+      '<div class="bar-labels"><span>'+p.first+' '+p.pct+'%</span><span>'+(100-p.pct)+'% '+p.second+'</span></div>'+
+      '<div class="bar-meta"><span>均分 '+p.mean+' / 7</span><span class="strength '+p.strength+'">'+STRENGTH_LABEL[p.strength]+'</span></div></div>';
+  }
+  document.getElementById('dimBars').innerHTML = html;
+}
+
+/* ============ 信度检验（Cronbach's α） ============ */
+function cronbachAlpha(rows){
+  var k = rows[0].length;
+  if(rows.length < 3 || k < 2) return null;
+  var means = new Array(k).fill(0);
+  rows.forEach(function(r){ r.forEach(function(v,i){ means[i]+=v; }); });
+  means = means.map(function(m){ return m/rows.length; });
+  var sumVar = 0;
+  means.forEach(function(m,i){
+    var v = 0;
+    rows.forEach(function(r){ v += (r[i]-m)*(r[i]-m); });
+    sumVar += v/(rows.length-1);
+  });
+  var sums = rows.map(function(r){ return r.reduce(function(a,b){ return a+b; },0); });
+  var sm = sums.reduce(function(a,b){ return a+b; },0)/sums.length;
+  var sVar = 0;
+  sums.forEach(function(s){ sVar += (s-sm)*(s-sm); });
+  sVar /= (sums.length-1);
+  return (k/(k-1))*(1-sumVar/sVar);
+}
+function renderStats(){
+  var box = document.getElementById('statsBox');
+  var recs = loadHist().filter(function(r){ return r.ver===2 && r.items && r.items.length===QUESTIONS.length && r.items.every(function(x){ return x!==null; }); });
+  if(recs.length < 3){
+    box.innerHTML = '<p class="sub">本机有效完整记录 n='+recs.length+'（需 ≥3 份才能计算信度）。<br/>每完成一次测试，这里会自动计算 Cronbach\'s α 内部一致性系数。</p>';
+    return;
+  }
+  var rows = '';
+  var alphas = {};
+  for(var i=0;i<DIM_ORDER.length;i++){
+    var d = DIM_ORDER[i];
+    var indices = [];
+    QUESTIONS.forEach(function(q,j){ if(q.d===d) indices.push(j); });
+    var rowsD = recs.map(function(r){ return indices.map(function(j){ return alignedOf(QUESTIONS[j], r.items[j]); }); });
+    var a = cronbachAlpha(rowsD);
+    alphas[d] = a;
+    var cls = a>=0.7 ? 'ok' : 'low';
+    rows += '<tr><td>'+DIMS[d].icon+' '+d+'</td><td class="'+cls+'">'+(a!==null?a.toFixed(2):'—')+'</td><td>'+indices.length+'</td></tr>';
+  }
+  // 总体 α（24题）
+  var rowsAll = recs.map(function(r){ return QUESTIONS.map(function(q,j){ return alignedOf(q, r.items[j]); }); });
+  var aAll = cronbachAlpha(rowsAll);
+  box.innerHTML =
+    '<p class="sub" style="margin-bottom:8px;">本机样本（n='+recs.length+' 份完整记录）：</p>'+
+    '<table class="stats-table"><tr><th>维度</th><th>Cronbach\'s α</th><th>题数</th></tr>'+rows+
+    '<tr><td><b>总体</b></td><td class="'+(aAll>=0.7?'ok':'low')+'"><b>'+(aAll!==null?aAll.toFixed(2):'—')+'</b></td><td>'+QUESTIONS.length+'</td></tr></table>'+
+    '<p class="sub" style="font-size:12px;margin-top:8px;">α ≥ 0.70 视为内部一致性可接受（Cronbach, 1951）。'+
+    '本样本为自愿作答、非随机抽样，且题项由饲主代答，结果仅作参考。</p>';
+}
+
+/* ============ 照片 ============ */
+function resetAvatar(){
+  var box = document.getElementById('avatarBox');
+  if(state.photo){ box.innerHTML = ''; var img = new Image(); img.src = state.photo; img.style.cssText='width:100%;height:100%;object-fit:cover;'; box.appendChild(img); }
+  else { box.innerHTML = '🐱'; }
+}
+document.getElementById('fileInput').addEventListener('change', function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){ state.photo = ev.target.result; resetAvatar(); toast('照片已上传 📷'); };
+  reader.readAsDataURL(file);
+});
+
+/* ============ 分享 ============ */
+function copyShareText(){
+  var c = state.current, t = TYPES[c.code], p = c.pcts;
+  var dims = DIM_ORDER.map(function(d){ return d+' '+normPct(p[d]).mean+'/7'; }).join(' · ');
+  var text = '我家'+state.name+'测出猫格是 '+c.code+'「'+t.title+'」！'+t.tagline+
+    '\n维度均分：'+dims+'\n——来自《猫格测试·猫咪16型人格测试》（7点语义差别量表），仅供娱乐 🐾';
+  var done = function(){ toast('文案已复制 📋'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawShare(){
+  var c = state.current, t = TYPES[c.code], p = c.pcts;
+  var cv = document.getElementById('shareCanvas');
+  var ctx = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#FFF6E9'); grad.addColorStop(1,'#FFE4D6');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  ctx.font='40px sans-serif';
+  for(var i=0;i<6;i++){ ctx.globalAlpha=0.12; ctx.fillText('🐾', 40+Math.random()*560, 60+i*150); }
+  ctx.globalAlpha=1;
+  ctx.textAlign='center';
+  ctx.fillStyle='#B98D5F'; ctx.font='bold 30px sans-serif';
+  ctx.fillText('🐱 猫格测试 · 猫咪16型人格（量表版）', W/2, 70);
+  var cx = W/2, cy = 205, r = 95;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+  ctx.fillStyle='#FFF3E6'; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+  if(state.photo){
+    var img = new Image(); img.src = state.photo;
+    var size = Math.min(img.width, img.height);
+    var sx = (img.width-size)/2, sy = (img.height-size)/2;
+    ctx.drawImage(img, sx, sy, size, size, cx-r, cy-r, r*2, r*2);
+  } else {
+    ctx.font='120px sans-serif'; ctx.fillText('🐱', cx, cy+42);
+  }
+  ctx.restore();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='#9C8571'; ctx.font='28px sans-serif';
+  ctx.fillText(state.name+' 的猫格是', W/2, 340);
+  ctx.fillStyle='#FF8C5A'; ctx.font='900 76px sans-serif';
+  ctx.fillText(c.code, W/2, 415);
+  ctx.fillStyle='#5C4A3A'; ctx.font='bold 38px sans-serif';
+  ctx.fillText(t.emoji+' '+t.title, W/2, 470);
+  ctx.fillStyle='#9C8571'; ctx.font='24px sans-serif';
+  ctx.fillText('「'+t.tagline+'」', W/2, 515);
+  var barW = 430, barH = 18, bx = W/2 - barW/2, by = 560;
+  DIM_ORDER.forEach(function(d,idx){
+    var pp = normPct(p[d]);
+    ctx.textAlign='left';
+    ctx.fillStyle='#9C8571'; ctx.font='bold 20px sans-serif';
+    ctx.fillText(d, bx, by+idx*44);
+    ctx.fillStyle='#F3E2CF';
+    roundRect(ctx, bx+70, by+idx*44-14, barW-70, barH, 9); ctx.fill();
+    ctx.fillStyle='#FF8C5A';
+    roundRect(ctx, bx+70, by+idx*44-14, (barW-70)*pp.pct/100, barH, 9); ctx.fill();
+    ctx.textAlign='right';
+    ctx.fillStyle='#5C4A3A'; ctx.font='bold 20px sans-serif';
+    ctx.fillText(pp.mean+'/7', W/2+barW/2, by+idx*44);
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#B98D5F'; ctx.font='22px sans-serif';
+  ctx.fillText('—— 长按保存 · 测测你家主子是什么猫格 ——', W/2, 800);
+  ctx.fillStyle='#C4B19C'; ctx.font='18px sans-serif';
+  ctx.fillText('仅供娱乐 · 与任何品牌无关', W/2, 838);
+}
+function downloadShare(){
+  drawShare();
+  var cv = document.getElementById('shareCanvas');
+  var a = document.createElement('a');
+  a.download = '我的猫格_'+state.current.code+'.png';
+  a.href = cv.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('分享卡片已生成 🖼️');
+}
+
+/* ============ 历史 ============ */
+function viewHist(i){
+  var hist = loadHist();
+  var h = hist[i];
+  state.name = h.name; state.current = {code:h.code, pcts:h.pcts};
+  renderResult(h);
+  show('screen-result');
+  window.scrollTo(0,0);
+}
+function restart(){
+  document.getElementById('catName').value = '';
+  show('screen-start');
+  renderHist();
+  window.scrollTo(0,0);
+}
+function show(id){
+  var screens = document.querySelectorAll('.screen');
+  for(var i=0;i<screens.length;i++) screens[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============ 漂浮爪印 ============ */
+(function(){
+  var box = document.getElementById('paws');
+  var html = '';
+  for(var i=0;i<9;i++){
+    var left = Math.random()*90+5, dur = 14+Math.random()*18, delay = -Math.random()*20;
+    html += '<span style="left:'+left+'%;animation-duration:'+dur+'s;animation-delay:'+delay+'s;">🐾</span>';
+  }
+  box.innerHTML = html;
+})();
+
+/* ============ 初始化 ============ */
+buildMethod();
+renderHist();
+</script>
+</body>
+</html>
